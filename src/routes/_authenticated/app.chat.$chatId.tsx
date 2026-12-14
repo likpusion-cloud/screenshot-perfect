@@ -1,13 +1,22 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Users } from "lucide-react";
+import { ArrowLeft, Phone, Users } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { CallStage } from "@/components/discore/CallStage";
+import { useVoice, useVoiceSessions, type Room } from "@/components/discore/voice";
 import { HomeSidebar } from "@/components/discore/HomeSidebar";
 import { backBtn, ChatHeader, ChatView, headerBtn } from "@/components/discore/ChatView";
 import { UserAvatar } from "@/components/discore/UserAvatar";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { chatTitle, keys, useChats, useFriends, type Chat } from "@/lib/data";
 import { errorText } from "@/lib/errors";
 import { PRESENCE_LABEL, presenceOf } from "@/lib/presence";
@@ -42,16 +51,14 @@ function ChatPage() {
     <>
       <HomeSidebar className="hidden w-72 md:flex" />
       {chat ? (
-        <ChatView
-          target={{ kind: "chat", id: chat.id }}
-          placeholder={`Написать: ${chatTitle(chat, userId)}`}
-          header={<Header chat={chat} me={userId} back={back} />}
-        />
+        <ChatWithCall chat={chat} me={userId} back={back} />
       ) : (
         <section className="flex min-w-0 flex-1 flex-col bg-background">
           <ChatHeader back={back} title={isLoading ? "Загрузка…" : "Чат не найден"} />
           {!isLoading && (
-            <p className="p-8 text-center text-muted-foreground">Этого чата нет или у вас нет к нему доступа.</p>
+            <p className="p-8 text-center text-muted-foreground">
+              Этого чата нет или у вас нет к нему доступа.
+            </p>
           )}
         </section>
       )}
@@ -59,8 +66,54 @@ function ChatPage() {
   );
 }
 
-function Header({ chat, me, back }: { chat: Chat; me: string; back: React.ReactNode }) {
+function ChatWithCall({ chat, me, back }: { chat: Chat; me: string; back: React.ReactNode }) {
+  const v = useVoice();
+  const { data: sessions = [] } = useVoiceSessions();
+  const room: Room = { kind: "chat", id: chat.id, title: chatTitle(chat, me) };
+  const mine = v.status !== "idle" && v.room?.kind === "chat" && v.room.id === chat.id;
+  const active =
+    mine ||
+    sessions.some((s) => s.chat_id === chat.id) ||
+    (v.error !== null && v.status === "idle");
+  return (
+    <div className="flex min-w-0 flex-1 flex-col bg-background">
+      <Header chat={chat} me={me} back={back} onCall={() => void v.join(room)} inCall={mine} />
+      {active && (
+        <CallStage
+          room={room}
+          className={
+            mine ? "h-[55%] shrink-0 border-b border-border" : "shrink-0 border-b border-border"
+          }
+        />
+      )}
+      <ChatView
+        target={{ kind: "chat", id: chat.id }}
+        placeholder={`Написать: ${room.title}`}
+        header={null}
+      />
+    </div>
+  );
+}
+
+function Header({
+  chat,
+  me,
+  back,
+  onCall,
+  inCall,
+}: {
+  chat: Chat;
+  me: string;
+  back: React.ReactNode;
+  onCall: () => void;
+  inCall: boolean;
+}) {
   const other = chat.members.find((m) => m.user_id !== me);
+  const call = !inCall && (
+    <button className={headerBtn} aria-label="Позвонить" onClick={onCall}>
+      <Phone className="size-5" />
+    </button>
+  );
   if (chat.is_direct && other) {
     return (
       <ChatHeader
@@ -68,6 +121,7 @@ function Header({ chat, me, back }: { chat: Chat; me: string; back: React.ReactN
         icon={<UserAvatar profile={other.profile} size={32} showStatus />}
         title={other.profile.display_name}
         subtitle={other.profile.custom_status || PRESENCE_LABEL[presenceOf(other.profile)]}
+        actions={call}
       />
     );
   }
@@ -76,7 +130,12 @@ function Header({ chat, me, back }: { chat: Chat; me: string; back: React.ReactN
       back={back}
       title={chatTitle(chat, me)}
       subtitle={`${chat.members.length} участн.`}
-      actions={<GroupSheet chat={chat} me={me} />}
+      actions={
+        <>
+          {call}
+          <GroupSheet chat={chat} me={me} />
+        </>
+      }
     />
   );
 }
@@ -88,7 +147,10 @@ function GroupSheet({ chat, me }: { chat: Chat; me: string }) {
   const candidates = friends.filter((f) => !chat.members.some((m) => m.user_id === f.id));
 
   const add = async (userId: string) => {
-    const { error } = await supabase.rpc("add_group_member", { p_chat_id: chat.id, p_user_id: userId });
+    const { error } = await supabase.rpc("add_group_member", {
+      p_chat_id: chat.id,
+      p_user_id: userId,
+    });
     if (error) return void toast.error(errorText(error));
     await queryClient.invalidateQueries({ queryKey: keys.chats });
   };
@@ -122,7 +184,10 @@ function GroupSheet({ chat, me }: { chat: Chat; me: string }) {
             <h3 className="mb-2 text-sm font-semibold text-muted-foreground">Добавить друга</h3>
             <ul className="space-y-1">
               {candidates.map((f) => (
-                <li key={f.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5">
+                <li
+                  key={f.id}
+                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5"
+                >
                   <UserAvatar profile={f} size={36} />
                   <span className="truncate">{f.display_name}</span>
                   <Button size="sm" variant="secondary" onClick={() => add(f.id)}>

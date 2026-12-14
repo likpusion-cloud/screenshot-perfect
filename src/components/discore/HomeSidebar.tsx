@@ -10,7 +10,14 @@ import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { InitialsBadge, UserAvatar } from "./UserAvatar";
 import { UserBar } from "./UserBar";
@@ -51,7 +58,9 @@ export function HomeSidebar({ className }: { className?: string }) {
         {chats.map((chat) => {
           const mine = chat.members.find((m) => m.user_id === me);
           const other = chat.members.find((m) => m.user_id !== me);
-          const unread = mine ? new Date(chat.last_message_at) > new Date(mine.last_read_at) : false;
+          const unread = mine
+            ? new Date(chat.last_message_at) > new Date(mine.last_read_at)
+            : false;
           const title = chatTitle(chat, me);
           return (
             <Link
@@ -63,17 +72,36 @@ export function HomeSidebar({ className }: { className?: string }) {
               {chat.is_direct && other ? (
                 <UserAvatar profile={other.profile} size={44} showStatus />
               ) : (
-                <InitialsBadge seed={chat.id} label={title} src={chat.avatar_url} className="size-11 rounded-full text-sm" />
+                <InitialsBadge
+                  seed={chat.id}
+                  label={title}
+                  src={chat.avatar_url}
+                  className="size-11 rounded-full text-sm"
+                />
               )}
               <span className="min-w-0">
-                <span className={cn("block truncate", unread ? "font-bold" : "font-medium text-foreground/90")}>
+                <span
+                  className={cn(
+                    "block truncate",
+                    unread ? "font-bold" : "font-medium text-foreground/90",
+                  )}
+                >
                   {title}
                 </span>
                 <span className="block truncate text-xs text-muted-foreground">
-                  {chat.is_direct ? (other ? `@${other.profile.username}` : "") : `${chat.members.length} участн.`}
+                  {chat.is_direct
+                    ? other
+                      ? `@${other.profile.username}`
+                      : ""
+                    : `${chat.members.length} участн.`}
                 </span>
               </span>
-              {unread && <span className="size-2.5 rounded-full bg-primary" aria-label="Есть непрочитанные" />}
+              {unread && (
+                <span
+                  className="size-2.5 rounded-full bg-primary"
+                  aria-label="Есть непрочитанные"
+                />
+              )}
             </Link>
           );
         })}
@@ -95,7 +123,10 @@ function NewGroupDialog() {
 
   const create = async () => {
     setBusy(true);
-    const { data, error } = await supabase.rpc("create_group", { p_name: name, p_member_ids: picked });
+    const { data, error } = await supabase.rpc("create_group", {
+      p_name: name,
+      p_member_ids: picked,
+    });
     setBusy(false);
     if (error) return void toast.error(errorText(error));
     await queryClient.invalidateQueries({ queryKey: keys.chats });
@@ -120,13 +151,23 @@ function NewGroupDialog() {
           <DialogTitle>Новая группа</DialogTitle>
           <DialogDescription>Выберите до 9 друзей.</DialogDescription>
         </DialogHeader>
-        <Input placeholder="Название группы (необязательно)" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        <Input
+          placeholder="Название группы (необязательно)"
+          maxLength={60}
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
         <div className="max-h-64 space-y-1 overflow-y-auto">
           {friends.length === 0 && (
-            <p className="py-6 text-center text-sm text-muted-foreground">Сначала добавьте друзей.</p>
+            <p className="py-6 text-center text-sm text-muted-foreground">
+              Сначала добавьте друзей.
+            </p>
           )}
           {friends.map((f) => (
-            <label key={f.id} className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 hover:bg-elevated">
+            <label
+              key={f.id}
+              className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 hover:bg-elevated"
+            >
               <Checkbox
                 checked={picked.includes(f.id)}
                 onCheckedChange={(v) =>

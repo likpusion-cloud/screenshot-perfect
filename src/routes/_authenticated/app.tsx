@@ -2,6 +2,8 @@ import { createFileRoute, Outlet, useLocation } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ServerRail } from "@/components/discore/ServerRail";
+import { CallBar, IncomingCalls } from "@/components/discore/CallStage";
+import { VoiceProvider } from "@/components/discore/voice";
 import { keys, useTableRealtime } from "@/lib/data";
 
 export const Route = createFileRoute("/_authenticated/app")({
@@ -27,7 +29,11 @@ function AppLayout() {
 
   useEffect(() => {
     const beat = () =>
-      void supabase.from("profiles").update({ last_seen_at: new Date().toISOString() }).eq("id", userId).then();
+      void supabase
+        .from("profiles")
+        .update({ last_seen_at: new Date().toISOString() })
+        .eq("id", userId)
+        .then();
     beat();
     const timer = setInterval(beat, 60_000);
     return () => clearInterval(timer);
@@ -38,13 +44,20 @@ function AppLayout() {
   useTableRealtime("group_members", `user_id=eq.${userId}`, [keys.chats]);
   useTableRealtime("group_chats", null, [keys.chats]);
   useTableRealtime("server_members", `user_id=eq.${userId}`, [keys.servers]);
+  useTableRealtime("voice_sessions", null, [["voice-sessions"]]);
 
   return (
-    <div className="flex h-dvh overflow-hidden bg-rail text-foreground">
-      <ServerRail className={listScreen ? "flex" : "hidden md:flex"} />
-      <div className="flex min-w-0 flex-1">
-        <Outlet />
+    <VoiceProvider>
+      <div className="flex h-dvh flex-col overflow-hidden bg-rail text-foreground">
+        <div className="flex min-h-0 flex-1">
+          <ServerRail className={listScreen ? "flex" : "hidden md:flex"} />
+          <div className="flex min-w-0 flex-1">
+            <Outlet />
+          </div>
+        </div>
+        <CallBar />
+        <IncomingCalls />
       </div>
-    </div>
+    </VoiceProvider>
   );
 }

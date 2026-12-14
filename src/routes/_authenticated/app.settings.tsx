@@ -8,7 +8,13 @@ import { UserAvatar } from "@/components/discore/UserAvatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { keys, useProfile, type Profile } from "@/lib/data";
 import { errorText } from "@/lib/errors";
@@ -46,7 +52,11 @@ function SettingsPage() {
   return (
     <section className="flex min-w-0 flex-1 flex-col rounded-tl-3xl bg-background md:rounded-none">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-border px-3">
-        <Link to="/app" aria-label="Назад" className="flex size-10 items-center justify-center rounded-full hover:bg-elevated">
+        <Link
+          to="/app"
+          aria-label="Назад"
+          className="flex size-10 items-center justify-center rounded-full hover:bg-elevated"
+        >
           <ArrowLeft className="size-5" />
         </Link>
         <h1 className="text-lg font-bold">Настройки</h1>
@@ -77,7 +87,8 @@ function ProfileForm({ profile }: { profile: Profile }) {
   const save = async (e: FormEvent) => {
     e.preventDefault();
     const username = form.username.trim().toLowerCase();
-    if (!USERNAME_RE.test(username)) return void toast.error(errorText(new Error("profiles_username_format")));
+    if (!USERNAME_RE.test(username))
+      return void toast.error(errorText(new Error("profiles_username_format")));
     if (!form.display_name.trim()) return void toast.error("Укажите отображаемое имя");
     setBusy(true);
     const { error } = await supabase
@@ -107,15 +118,29 @@ function ProfileForm({ profile }: { profile: Profile }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="s-display">Отображаемое имя</Label>
-        <Input id="s-display" maxLength={40} value={form.display_name} onChange={(e) => setForm({ ...form, display_name: e.target.value })} />
+        <Input
+          id="s-display"
+          maxLength={40}
+          value={form.display_name}
+          onChange={(e) => setForm({ ...form, display_name: e.target.value })}
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="s-username">Имя пользователя</Label>
-        <Input id="s-username" maxLength={24} autoCapitalize="none" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+        <Input
+          id="s-username"
+          maxLength={24}
+          autoCapitalize="none"
+          value={form.username}
+          onChange={(e) => setForm({ ...form, username: e.target.value })}
+        />
       </div>
       <div className="space-y-2">
         <Label>Статус</Label>
-        <Select value={form.status} onValueChange={(v) => setForm({ ...form, status: v as Profile["status"] })}>
+        <Select
+          value={form.status}
+          onValueChange={(v) => setForm({ ...form, status: v as Profile["status"] })}
+        >
           <SelectTrigger aria-label="Статус">
             <SelectValue />
           </SelectTrigger>
@@ -130,11 +155,22 @@ function ProfileForm({ profile }: { profile: Profile }) {
       </div>
       <div className="space-y-2">
         <Label htmlFor="s-custom">Свой статус</Label>
-        <Input id="s-custom" maxLength={80} value={form.custom_status} onChange={(e) => setForm({ ...form, custom_status: e.target.value })} />
+        <Input
+          id="s-custom"
+          maxLength={80}
+          value={form.custom_status}
+          onChange={(e) => setForm({ ...form, custom_status: e.target.value })}
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="s-bio">О себе</Label>
-        <Textarea id="s-bio" maxLength={300} rows={3} value={form.bio} onChange={(e) => setForm({ ...form, bio: e.target.value })} />
+        <Textarea
+          id="s-bio"
+          maxLength={300}
+          rows={3}
+          value={form.bio}
+          onChange={(e) => setForm({ ...form, bio: e.target.value })}
+        />
       </div>
       <Button type="submit" disabled={busy}>
         Сохранить профиль
@@ -165,11 +201,25 @@ function PasswordForm() {
       <h2 className="font-bold">Смена пароля</h2>
       <div className="space-y-2">
         <Label htmlFor="p-current">Текущий пароль</Label>
-        <Input id="p-current" type="password" autoComplete="current-password" required value={current} onChange={(e) => setCurrent(e.target.value)} />
+        <Input
+          id="p-current"
+          type="password"
+          autoComplete="current-password"
+          required
+          value={current}
+          onChange={(e) => setCurrent(e.target.value)}
+        />
       </div>
       <div className="space-y-2">
         <Label htmlFor="p-next">Новый пароль</Label>
-        <Input id="p-next" type="password" autoComplete="new-password" required value={next} onChange={(e) => setNext(e.target.value)} />
+        <Input
+          id="p-next"
+          type="password"
+          autoComplete="new-password"
+          required
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+        />
       </div>
       <Button type="submit" variant="secondary" disabled={busy}>
         Изменить пароль

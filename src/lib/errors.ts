@@ -12,7 +12,8 @@ const MAP: Record<string, string> = {
   request_not_found: "Запрос не найден",
   forbidden: "Недостаточно прав",
   profiles_username_key: "Это имя пользователя уже занято",
-  profiles_username_format: "Имя пользователя: 3–24 символа, латиница, цифры, точка и подчёркивание",
+  profiles_username_format:
+    "Имя пользователя: 3–24 символа, латиница, цифры, точка и подчёркивание",
   "Invalid login credentials": "Неверная почта или пароль",
   "Email not confirmed": "Почта не подтверждена. Откройте ссылку из письма.",
   "User already registered": "Эта почта уже зарегистрирована",

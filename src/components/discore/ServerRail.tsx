@@ -9,7 +9,14 @@ import { useUserId } from "@/hooks/use-user";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,16 +37,24 @@ export function ServerRail({ className }: { className?: string }) {
   return (
     <nav
       aria-label="Серверы"
-      className={cn("w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-rail py-3", className)}
+      className={cn(
+        "w-[72px] shrink-0 flex-col items-center gap-2 overflow-y-auto bg-rail py-3",
+        className,
+      )}
     >
       <Link
         to="/app"
         activeOptions={{ exact: true }}
         aria-label="Личные сообщения"
-        className={cn(item, "bg-elevated text-foreground hover:bg-primary data-[status=active]:bg-primary")}
+        className={cn(
+          item,
+          "bg-elevated text-foreground hover:bg-primary data-[status=active]:bg-primary",
+        )}
       >
         <MessageCircle className="size-6" />
-        {unread && <span className="absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-[3px] border-rail bg-destructive" />}
+        {unread && (
+          <span className="absolute -right-0.5 -bottom-0.5 size-3.5 rounded-full border-[3px] border-rail bg-destructive" />
+        )}
       </Link>
       <span className="h-px w-8 bg-border" />
       {servers.map((s) => (
@@ -52,7 +67,12 @@ export function ServerRail({ className }: { className?: string }) {
           className={item}
         >
           <span className="absolute -left-3 h-2 w-1.5 rounded-r-full bg-foreground opacity-0 transition-all group-data-[status=active]:h-9 group-data-[status=active]:opacity-100" />
-          <InitialsBadge seed={s.id} label={s.name} src={s.icon_url} className="size-12 rounded-[inherit] text-sm" />
+          <InitialsBadge
+            seed={s.id}
+            label={s.name}
+            src={s.icon_url}
+            className="size-12 rounded-[inherit] text-sm"
+          />
         </Link>
       ))}
       <AddServerDialog />
@@ -102,7 +122,10 @@ function AddServerDialog() {
       <DialogTrigger asChild>
         <button
           aria-label="Добавить сервер"
-          className={cn(item, "bg-elevated text-online hover:bg-online hover:text-primary-foreground")}
+          className={cn(
+            item,
+            "bg-elevated text-online hover:bg-online hover:text-primary-foreground",
+          )}
         >
           <Plus className="size-6" />
         </button>
@@ -110,7 +133,9 @@ function AddServerDialog() {
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Добавить сервер</DialogTitle>
-          <DialogDescription>Создайте свой сервер или присоединитесь по приглашению.</DialogDescription>
+          <DialogDescription>
+            Создайте свой сервер или присоединитесь по приглашению.
+          </DialogDescription>
         </DialogHeader>
         <Tabs defaultValue="create">
           <TabsList className="grid w-full grid-cols-2">
@@ -120,7 +145,12 @@ function AddServerDialog() {
           <TabsContent value="create">
             <form onSubmit={create} className="space-y-3 pt-2">
               <Label htmlFor="server-name">Название сервера</Label>
-              <Input id="server-name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+              <Input
+                id="server-name"
+                maxLength={60}
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+              />
               <Button type="submit" className="w-full" disabled={busy || !name.trim()}>
                 Создать сервер
               </Button>

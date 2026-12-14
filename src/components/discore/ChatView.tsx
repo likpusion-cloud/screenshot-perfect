@@ -8,7 +8,13 @@ import { fetchMessages, keys, useTableRealtime, type Message, type Target } from
 import { useUserId } from "@/hooks/use-user";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { UserAvatar } from "./UserAvatar";
 
 const EMOJI = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
@@ -20,7 +26,13 @@ function Rich({ text }: { text: string }) {
     <>
       {text.split(URL_RE).map((part, i) =>
         i % 2 === 1 ? (
-          <a key={i} href={part} target="_blank" rel="noreferrer noopener" className="text-primary underline-offset-2 hover:underline">
+          <a
+            key={i}
+            href={part}
+            target="_blank"
+            rel="noreferrer noopener"
+            className="text-primary underline-offset-2 hover:underline"
+          >
             {part}
           </a>
         ) : (
@@ -133,14 +145,19 @@ export function ChatView({
   const react = async (m: Message, emoji: string) => {
     const mine = m.reactions.some((r) => r.emoji === emoji && r.user_id === me);
     const { error } = mine
-      ? await supabase.from("message_reactions").delete().eq("message_id", m.id).eq("user_id", me).eq("emoji", emoji)
+      ? await supabase
+          .from("message_reactions")
+          .delete()
+          .eq("message_id", m.id)
+          .eq("user_id", me)
+          .eq("emoji", emoji)
       : await supabase.from("message_reactions").insert({ message_id: m.id, user_id: me, emoji });
     if (error) return void toast.error(errorText(error));
     await refresh();
   };
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col bg-background">
+    <section className="flex min-h-0 min-w-0 flex-1 flex-col bg-background">
       {header}
 
       <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4" data-testid="message-list">
@@ -155,7 +172,9 @@ export function ChatView({
           </div>
         )}
         {!isLoading && messages.length === 0 && (
-          <p className="py-16 text-center text-muted-foreground">Здесь пока пусто. Напишите первое сообщение.</p>
+          <p className="py-16 text-center text-muted-foreground">
+            Здесь пока пусто. Напишите первое сообщение.
+          </p>
         )}
         {messages.map((m, i) => {
           const prev = messages[i - 1];
@@ -179,7 +198,9 @@ export function ChatView({
                 compact ? "py-0.5" : "mt-3 py-1",
               )}
             >
-              <div className="pt-0.5">{!compact && <UserAvatar profile={m.author} size={40} />}</div>
+              <div className="pt-0.5">
+                {!compact && <UserAvatar profile={m.author} size={40} />}
+              </div>
               <div className="min-w-0">
                 {m.reply_to_id && (
                   <p className="mb-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
@@ -194,7 +215,10 @@ export function ChatView({
                 {!compact && (
                   <p className="flex min-w-0 items-baseline gap-2">
                     <span className="truncate font-semibold">{m.author.display_name}</span>
-                    <time className="shrink-0 text-xs text-muted-foreground" dateTime={m.created_at}>
+                    <time
+                      className="shrink-0 text-xs text-muted-foreground"
+                      dateTime={m.created_at}
+                    >
                       {format(new Date(m.created_at), "dd.MM.yyyy HH:mm")}
                     </time>
                   </p>
@@ -204,7 +228,9 @@ export function ChatView({
                 ) : (
                   <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">
                     <Rich text={m.content} />
-                    {m.edited_at && <span className="ml-1.5 text-xs text-muted-foreground">(изменено)</span>}
+                    {m.edited_at && (
+                      <span className="ml-1.5 text-xs text-muted-foreground">(изменено)</span>
+                    )}
                   </p>
                 )}
                 {grouped.size > 0 && (
@@ -216,7 +242,9 @@ export function ChatView({
                         aria-label={`Реакция ${emoji}, ${g.count}`}
                         className={cn(
                           "flex items-center gap-1 rounded-full border px-2 py-0.5 text-sm",
-                          g.mine ? "border-primary bg-primary/20" : "border-transparent bg-elevated hover:bg-accent",
+                          g.mine
+                            ? "border-primary bg-primary/20"
+                            : "border-transparent bg-elevated hover:bg-accent",
                         )}
                       >
                         <span>{emoji}</span>
@@ -237,7 +265,12 @@ export function ChatView({
                   <DropdownMenuContent align="end" className="min-w-52">
                     <div className="flex justify-between px-1 py-1">
                       {EMOJI.map((e) => (
-                        <DropdownMenuItem key={e} className="justify-center px-2 text-lg" aria-label={`Поставить ${e}`} onSelect={() => react(m, e)}>
+                        <DropdownMenuItem
+                          key={e}
+                          className="justify-center px-2 text-lg"
+                          aria-label={`Поставить ${e}`}
+                          onSelect={() => react(m, e)}
+                        >
                           {e}
                         </DropdownMenuItem>
                       ))}
@@ -274,7 +307,10 @@ export function ChatView({
                         >
                           Изменить
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => remove(m)}>
+                        <DropdownMenuItem
+                          className="text-destructive focus:text-destructive"
+                          onSelect={() => remove(m)}
+                        >
                           Удалить
                         </DropdownMenuItem>
                       </>
@@ -366,5 +402,7 @@ export function ChatHeader({
   );
 }
 
-export const backBtn = "flex size-10 items-center justify-center rounded-full hover:bg-elevated md:hidden";
-export const headerBtn = "flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-elevated hover:text-foreground";
+export const backBtn =
+  "flex size-10 items-center justify-center rounded-full hover:bg-elevated md:hidden";
+export const headerBtn =
+  "flex size-10 items-center justify-center rounded-full text-muted-foreground hover:bg-elevated hover:text-foreground";

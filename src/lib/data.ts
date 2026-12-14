@@ -144,7 +144,8 @@ type RealtimeTable =
   | "group_members"
   | "group_chats"
   | "server_members"
-  | "server_channels";
+  | "server_channels"
+  | "voice_sessions";
 
 /** Refetches the given query keys whenever rows of a table change. Unsubscribes on unmount. */
 export function useTableRealtime(
@@ -169,7 +170,9 @@ export function useTableRealtime(
       .channel(`${table}-${filter ?? "all"}-${Math.random().toString(36).slice(2)}`)
       .on(
         "postgres_changes",
-        filter ? { event: "*", schema: "public", table, filter } : { event: "*", schema: "public", table },
+        filter
+          ? { event: "*", schema: "public", table, filter }
+          : { event: "*", schema: "public", table },
         fire,
       )
       .subscribe();

@@ -28,3 +28,14 @@ describe("presence shown to other people", () => {
     expect(presenceOf({ status: "online", last_seen_at: seen(600) }, now)).toBe("offline");
   });
 });
+
+import { voiceChannelName } from "@/lib/voice-room";
+
+describe("voice room name", () => {
+  const id = "3f2b1c9e-0a4d-4f6b-9c1e-7d8a5b2c4e10";
+  it("differs between a chat call and a server voice channel and fits Agora's 64 chars", () => {
+    expect(voiceChannelName("chat", id)).toBe("c_3f2b1c9e0a4d4f6b9c1e7d8a5b2c4e10");
+    expect(voiceChannelName("channel", id)).toBe("v_3f2b1c9e0a4d4f6b9c1e7d8a5b2c4e10");
+    expect(voiceChannelName("channel", id).length).toBeLessThanOrEqual(64);
+  });
+});

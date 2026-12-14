@@ -53,7 +53,12 @@ function InvitePage() {
           <p className="text-muted-foreground">Загрузка…</p>
         ) : invite ? (
           <>
-            <InitialsBadge seed={invite.server_id} label={invite.server_name} src={invite.icon_url} className="size-20 rounded-3xl text-2xl" />
+            <InitialsBadge
+              seed={invite.server_id}
+              label={invite.server_name}
+              src={invite.icon_url}
+              className="size-20 rounded-3xl text-2xl"
+            />
             <p className="text-sm text-muted-foreground">Вас пригласили на сервер</p>
             <h1 className="text-2xl font-bold break-words">{invite.server_name}</h1>
             <p className="text-sm text-muted-foreground">Участников: {invite.member_count}</p>

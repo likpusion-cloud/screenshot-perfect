@@ -3,10 +3,25 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Hash, MoreVertical, Users, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { CallStage } from "@/components/discore/CallStage";
 import { backBtn, ChatHeader, ChatView, headerBtn } from "@/components/discore/ChatView";
 import { UserAvatar } from "@/components/discore/UserAvatar";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { keys, useChannels, useMembers, useServers } from "@/lib/data";
 import { errorText } from "@/lib/errors";
 
@@ -14,14 +29,23 @@ export const Route = createFileRoute("/_authenticated/app/s/$serverId/$channelId
   component: ChannelPage,
 });
 
-const ROLE_LABEL: Record<string, string> = { member: "Участник", moderator: "Модератор", admin: "Администратор" };
+const ROLE_LABEL: Record<string, string> = {
+  member: "Участник",
+  moderator: "Модератор",
+  admin: "Администратор",
+};
 
 function ChannelPage() {
   const { serverId, channelId } = Route.useParams();
   const { data: channels, isLoading } = useChannels(serverId);
   const channel = channels?.find((c) => c.id === channelId);
   const back = (
-    <Link to="/app/s/$serverId" params={{ serverId }} aria-label="Назад к каналам" className={backBtn}>
+    <Link
+      to="/app/s/$serverId"
+      params={{ serverId }}
+      aria-label="Назад к каналам"
+      className={backBtn}
+    >
       <ArrowLeft className="size-5" />
     </Link>
   );
@@ -37,15 +61,16 @@ function ChannelPage() {
   if (channel.kind === "voice") {
     return (
       <section className="flex min-w-0 flex-1 flex-col bg-background">
-        <ChatHeader back={back} icon={<Volume2 className="size-5 text-muted-foreground" />} title={channel.name} actions={<MembersSheet serverId={serverId} />} />
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-          <Volume2 className="size-12 text-muted-foreground" />
-          <h2 className="text-lg font-bold">Голосовая связь ещё не подключена</h2>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Звонки, видео и демонстрация экрана появятся на следующем этапе. Сейчас подключиться к этому
-            каналу нельзя.
-          </p>
-        </div>
+        <ChatHeader
+          back={back}
+          icon={<Volume2 className="size-5 text-muted-foreground" />}
+          title={channel.name}
+          actions={<MembersSheet serverId={serverId} />}
+        />
+        <CallStage
+          room={{ kind: "channel", id: channel.id, title: channel.name, serverId }}
+          className="flex-1"
+        />
       </section>
     );
   }
@@ -95,9 +120,13 @@ function MembersSheet({ serverId }: { serverId: string }) {
         </SheetHeader>
         <ul className="space-y-1 px-4 pb-4">
           {members.map((m) => {
-            const manageable = m.user_id !== userId && m.user_id !== ownerId && (isOwner || canKick);
+            const manageable =
+              m.user_id !== userId && m.user_id !== ownerId && (isOwner || canKick);
             return (
-              <li key={m.user_id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5">
+              <li
+                key={m.user_id}
+                className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-1.5"
+              >
                 <UserAvatar profile={m.profile} size={36} showStatus />
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{m.profile.display_name}</span>
@@ -107,7 +136,10 @@ function MembersSheet({ serverId }: { serverId: string }) {
                 </span>
                 {manageable && (
                   <DropdownMenu>
-                    <DropdownMenuTrigger className={headerBtn} aria-label={`Управление: ${m.profile.display_name}`}>
+                    <DropdownMenuTrigger
+                      className={headerBtn}
+                      aria-label={`Управление: ${m.profile.display_name}`}
+                    >
                       <MoreVertical className="size-5" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -120,7 +152,11 @@ function MembersSheet({ serverId }: { serverId: string }) {
                               disabled={m.role === role}
                               onSelect={() =>
                                 run(
-                                  supabase.rpc("set_member_role", { p_server_id: serverId, p_user_id: m.user_id, p_role: role }),
+                                  supabase.rpc("set_member_role", {
+                                    p_server_id: serverId,
+                                    p_user_id: m.user_id,
+                                    p_role: role,
+                                  }),
                                   "Роль изменена",
                                 )
                               }
@@ -134,7 +170,13 @@ function MembersSheet({ serverId }: { serverId: string }) {
                       <DropdownMenuItem
                         className="text-destructive focus:text-destructive"
                         onSelect={() =>
-                          run(supabase.rpc("kick_member", { p_server_id: serverId, p_user_id: m.user_id }), "Участник исключён")
+                          run(
+                            supabase.rpc("kick_member", {
+                              p_server_id: serverId,
+                              p_user_id: m.user_id,
+                            }),
+                            "Участник исключён",
+                          )
                         }
                       >
                         Исключить с сервера

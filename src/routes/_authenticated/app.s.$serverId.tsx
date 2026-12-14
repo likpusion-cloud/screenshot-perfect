@@ -4,15 +4,51 @@ import { useState, type FormEvent } from "react";
 import { ChevronDown, Copy, Hash, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { UserAvatar } from "@/components/discore/UserAvatar";
+import { useVoiceSessions } from "@/components/discore/voice";
 import { UserBar } from "@/components/discore/UserBar";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { keys, useChannels, useMembers, useServers, useTableRealtime, type Server } from "@/lib/data";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  keys,
+  useChannels,
+  useMembers,
+  useServers,
+  useTableRealtime,
+  type Server,
+} from "@/lib/data";
 import { errorText } from "@/lib/errors";
 import { cn } from "@/lib/utils";
 
@@ -43,6 +79,7 @@ function ServerLayout() {
   const { data: channels = [] } = useChannels(serverId);
   const { data: members = [] } = useMembers(serverId);
   const [dialog, setDialog] = useState<DialogKind>(null);
+  const { data: voice = [] } = useVoiceSessions();
 
   useTableRealtime("server_channels", `server_id=eq.${serverId}`, [keys.channels(serverId)]);
   useTableRealtime("server_members", `server_id=eq.${serverId}`, [keys.members(serverId)]);
@@ -68,7 +105,11 @@ function ServerLayout() {
   const categories = [...new Set(channels.map((c) => c.category))];
 
   const leave = async () => {
-    const { error } = await supabase.from("server_members").delete().eq("server_id", serverId).eq("user_id", userId);
+    const { error } = await supabase
+      .from("server_members")
+      .delete()
+      .eq("server_id", serverId)
+      .eq("user_id", userId);
     if (error) return void toast.error(errorText(error));
     await queryClient.invalidateQueries({ queryKey: keys.servers });
     void navigate({ to: "/app" });
@@ -94,15 +135,27 @@ function ServerLayout() {
             <ChevronDown className="size-5 text-muted-foreground" />
           </DropdownMenuTrigger>
           <DropdownMenuContent className="w-60">
-            <DropdownMenuItem onSelect={() => setDialog("invite")}>Пригласить людей</DropdownMenuItem>
-            {canManage && <DropdownMenuItem onSelect={() => setDialog("channel")}>Создать канал</DropdownMenuItem>}
+            <DropdownMenuItem onSelect={() => setDialog("invite")}>
+              Пригласить людей
+            </DropdownMenuItem>
+            {canManage && (
+              <DropdownMenuItem onSelect={() => setDialog("channel")}>
+                Создать канал
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             {isOwner ? (
-              <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => setDialog("delete")}>
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive"
+                onSelect={() => setDialog("delete")}
+              >
                 Удалить сервер
               </DropdownMenuItem>
             ) : (
-              <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={leave}>
+              <DropdownMenuItem
+                className="text-destructive focus:text-destructive"
+                onSelect={leave}
+              >
                 Покинуть сервер
               </DropdownMenuItem>
             )}
@@ -112,19 +165,37 @@ function ServerLayout() {
         <nav className="min-h-0 flex-1 overflow-y-auto px-2 py-3" aria-label="Каналы">
           {categories.map((cat) => (
             <div key={cat} className="mb-4">
-              {cat && <h3 className="px-2 pb-1 text-sm font-semibold text-muted-foreground">{cat}</h3>}
+              {cat && (
+                <h3 className="px-2 pb-1 text-sm font-semibold text-muted-foreground">{cat}</h3>
+              )}
               {channels
                 .filter((c) => c.category === cat)
                 .map((c) => (
-                  <Link
-                    key={c.id}
-                    to="/app/s/$serverId/$channelId"
-                    params={{ serverId, channelId: c.id }}
-                    className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground data-[status=active]:bg-elevated data-[status=active]:text-foreground"
-                  >
-                    {c.kind === "voice" ? <Volume2 className="size-5" /> : <Hash className="size-5" />}
-                    <span className="truncate font-medium">{c.name}</span>
-                  </Link>
+                  <div key={c.id}>
+                    <Link
+                      to="/app/s/$serverId/$channelId"
+                      params={{ serverId, channelId: c.id }}
+                      className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-muted-foreground transition-colors hover:bg-elevated hover:text-foreground data-[status=active]:bg-elevated data-[status=active]:text-foreground"
+                    >
+                      {c.kind === "voice" ? (
+                        <Volume2 className="size-5" />
+                      ) : (
+                        <Hash className="size-5" />
+                      )}
+                      <span className="truncate font-medium">{c.name}</span>
+                    </Link>
+                    {voice
+                      .filter((v) => v.channel_id === c.id)
+                      .map((v) => (
+                        <div
+                          key={v.user_id}
+                          className="ml-9 flex items-center gap-2 py-1 text-sm text-muted-foreground"
+                        >
+                          <UserAvatar profile={v.profile} size={22} />
+                          <span className="truncate">{v.profile.display_name}</span>
+                        </div>
+                      ))}
+                  </div>
                 ))}
             </div>
           ))}
@@ -134,7 +205,12 @@ function ServerLayout() {
 
       <Outlet />
 
-      <InviteDialog open={dialog === "invite"} onClose={() => setDialog(null)} server={server} me={userId} />
+      <InviteDialog
+        open={dialog === "invite"}
+        onClose={() => setDialog(null)}
+        server={server}
+        me={userId}
+      />
       <ChannelDialog
         open={dialog === "channel"}
         onClose={() => setDialog(null)}
@@ -168,7 +244,17 @@ const EXPIRY: Record<string, { label: string; minutes: number | null }> = {
 const USES = ["0", "1", "5", "10", "25", "100"];
 const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 
-function InviteDialog({ open, onClose, server, me }: { open: boolean; onClose: () => void; server: Server; me: string }) {
+function InviteDialog({
+  open,
+  onClose,
+  server,
+  me,
+}: {
+  open: boolean;
+  onClose: () => void;
+  server: Server;
+  me: string;
+}) {
   const [expiry, setExpiry] = useState("7d");
   const [uses, setUses] = useState("0");
   const [link, setLink] = useState<string | null>(null);
@@ -176,7 +262,9 @@ function InviteDialog({ open, onClose, server, me }: { open: boolean; onClose: (
 
   const create = async () => {
     setBusy(true);
-    const code = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) => ALPHABET.charAt(b % ALPHABET.length)).join("");
+    const code = Array.from(crypto.getRandomValues(new Uint8Array(10)), (b) =>
+      ALPHABET.charAt(b % ALPHABET.length),
+    ).join("");
     const minutes = EXPIRY[expiry]?.minutes ?? null;
     const { error } = await supabase.from("invitations").insert({
       code,
@@ -203,11 +291,18 @@ function InviteDialog({ open, onClose, server, me }: { open: boolean; onClose: (
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Пригласить на «{server.name}»</DialogTitle>
-          <DialogDescription>Отправьте ссылку тому, кого хотите позвать на сервер.</DialogDescription>
+          <DialogDescription>
+            Отправьте ссылку тому, кого хотите позвать на сервер.
+          </DialogDescription>
         </DialogHeader>
         {link ? (
           <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
-            <Input readOnly value={link} aria-label="Ссылка-приглашение" onFocus={(e) => e.target.select()} />
+            <Input
+              readOnly
+              value={link}
+              aria-label="Ссылка-приглашение"
+              onFocus={(e) => e.target.select()}
+            />
             <Button
               onClick={() =>
                 navigator.clipboard.writeText(link).then(
@@ -263,7 +358,17 @@ function InviteDialog({ open, onClose, server, me }: { open: boolean; onClose: (
   );
 }
 
-function ChannelDialog({ open, onClose, serverId, nextPosition }: { open: boolean; onClose: () => void; serverId: string; nextPosition: number }) {
+function ChannelDialog({
+  open,
+  onClose,
+  serverId,
+  nextPosition,
+}: {
+  open: boolean;
+  onClose: () => void;
+  serverId: string;
+  nextPosition: number;
+}) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [kind, setKind] = useState("text");
@@ -309,7 +414,12 @@ function ChannelDialog({ open, onClose, serverId, nextPosition }: { open: boolea
           </div>
           <div className="space-y-2">
             <Label htmlFor="channel-name">Название канала</Label>
-            <Input id="channel-name" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+            <Input
+              id="channel-name"
+              maxLength={60}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
           </div>
           <Button type="submit" className="w-full" disabled={busy || !name.trim()}>
             Создать канал

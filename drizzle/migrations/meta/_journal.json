@@ -8,6 +8,13 @@
       "when": 1797215493555,
       "tag": "0000_discore_foundation",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797216476422,
+      "tag": "0001_voice_sessions",
+      "breakpoints": true
     }
   ]
 }
