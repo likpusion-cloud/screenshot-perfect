@@ -10,33 +10,180 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated/app'
+import { Route as AuthenticatedAppIndexRouteImport } from './routes/_authenticated/app.index'
+import { Route as AuthenticatedAppFriendsRouteImport } from './routes/_authenticated/app.friends'
+import { Route as AuthenticatedAppSettingsRouteImport } from './routes/_authenticated/app.settings'
+import { Route as AuthenticatedInviteCodeRouteImport } from './routes/_authenticated/invite.$code'
+import { Route as AuthenticatedAppChatChatIdRouteImport } from './routes/_authenticated/app.chat.$chatId'
+import { Route as AuthenticatedAppSServerIdRouteImport } from './routes/_authenticated/app.s.$serverId'
+import { Route as AuthenticatedAppSServerIdIndexRouteImport } from './routes/_authenticated/app.s.$serverId.index'
+import { Route as AuthenticatedAppSServerIdChannelIdRouteImport } from './routes/_authenticated/app.s.$serverId.$channelId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAppIndexRoute = AuthenticatedAppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppFriendsRoute = AuthenticatedAppFriendsRouteImport.update({
+  id: '/friends',
+  path: '/friends',
+  getParentRoute: () => AuthenticatedAppRoute,
+} as any)
+const AuthenticatedAppSettingsRoute =
+  AuthenticatedAppSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedInviteCodeRoute = AuthenticatedInviteCodeRouteImport.update({
+  id: '/invite/$code',
+  path: '/invite/$code',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAppChatChatIdRoute =
+  AuthenticatedAppChatChatIdRouteImport.update({
+    id: '/chat/$chatId',
+    path: '/chat/$chatId',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppSServerIdRoute =
+  AuthenticatedAppSServerIdRouteImport.update({
+    id: '/s/$serverId',
+    path: '/s/$serverId',
+    getParentRoute: () => AuthenticatedAppRoute,
+  } as any)
+const AuthenticatedAppSServerIdIndexRoute =
+  AuthenticatedAppSServerIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAppSServerIdRoute,
+  } as any)
+const AuthenticatedAppSServerIdChannelIdRoute =
+  AuthenticatedAppSServerIdChannelIdRouteImport.update({
+    id: '/$channelId',
+    path: '/$channelId',
+    getParentRoute: () => AuthenticatedAppSServerIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/app': typeof AuthenticatedAppRouteWithChildren
+  '/app/friends': typeof AuthenticatedAppFriendsRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/invite/$code': typeof AuthenticatedInviteCodeRoute
+  '/app/': typeof AuthenticatedAppIndexRoute
+  '/app/chat/$chatId': typeof AuthenticatedAppChatChatIdRoute
+  '/app/s/$serverId': typeof AuthenticatedAppSServerIdRouteWithChildren
+  '/app/s/$serverId/$channelId': typeof AuthenticatedAppSServerIdChannelIdRoute
+  '/app/s/$serverId/': typeof AuthenticatedAppSServerIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/app/friends': typeof AuthenticatedAppFriendsRoute
+  '/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/invite/$code': typeof AuthenticatedInviteCodeRoute
+  '/app': typeof AuthenticatedAppIndexRoute
+  '/app/chat/$chatId': typeof AuthenticatedAppChatChatIdRoute
+  '/app/s/$serverId/$channelId': typeof AuthenticatedAppSServerIdChannelIdRoute
+  '/app/s/$serverId': typeof AuthenticatedAppSServerIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/app': typeof AuthenticatedAppRouteWithChildren
+  '/_authenticated/app/friends': typeof AuthenticatedAppFriendsRoute
+  '/_authenticated/app/settings': typeof AuthenticatedAppSettingsRoute
+  '/_authenticated/invite/$code': typeof AuthenticatedInviteCodeRoute
+  '/_authenticated/app/': typeof AuthenticatedAppIndexRoute
+  '/_authenticated/app/chat/$chatId': typeof AuthenticatedAppChatChatIdRoute
+  '/_authenticated/app/s/$serverId': typeof AuthenticatedAppSServerIdRouteWithChildren
+  '/_authenticated/app/s/$serverId/$channelId': typeof AuthenticatedAppSServerIdChannelIdRoute
+  '/_authenticated/app/s/$serverId/': typeof AuthenticatedAppSServerIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/app'
+    | '/app/friends'
+    | '/app/settings'
+    | '/invite/$code'
+    | '/app/'
+    | '/app/chat/$chatId'
+    | '/app/s/$serverId'
+    | '/app/s/$serverId/$channelId'
+    | '/app/s/$serverId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/app/friends'
+    | '/app/settings'
+    | '/invite/$code'
+    | '/app'
+    | '/app/chat/$chatId'
+    | '/app/s/$serverId/$channelId'
+    | '/app/s/$serverId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/reset-password'
+    | '/_authenticated/app'
+    | '/_authenticated/app/friends'
+    | '/_authenticated/app/settings'
+    | '/_authenticated/invite/$code'
+    | '/_authenticated/app/'
+    | '/_authenticated/app/chat/$chatId'
+    | '/_authenticated/app/s/$serverId'
+    | '/_authenticated/app/s/$serverId/$channelId'
+    | '/_authenticated/app/s/$serverId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +195,147 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/app': {
+      id: '/_authenticated/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/app/': {
+      id: '/_authenticated/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AuthenticatedAppIndexRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/friends': {
+      id: '/_authenticated/app/friends'
+      path: '/friends'
+      fullPath: '/app/friends'
+      preLoaderRoute: typeof AuthenticatedAppFriendsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/settings': {
+      id: '/_authenticated/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AuthenticatedAppSettingsRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/invite/$code': {
+      id: '/_authenticated/invite/$code'
+      path: '/invite/$code'
+      fullPath: '/invite/$code'
+      preLoaderRoute: typeof AuthenticatedInviteCodeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/app/chat/$chatId': {
+      id: '/_authenticated/app/chat/$chatId'
+      path: '/chat/$chatId'
+      fullPath: '/app/chat/$chatId'
+      preLoaderRoute: typeof AuthenticatedAppChatChatIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/s/$serverId': {
+      id: '/_authenticated/app/s/$serverId'
+      path: '/s/$serverId'
+      fullPath: '/app/s/$serverId'
+      preLoaderRoute: typeof AuthenticatedAppSServerIdRouteImport
+      parentRoute: typeof AuthenticatedAppRoute
+    }
+    '/_authenticated/app/s/$serverId/': {
+      id: '/_authenticated/app/s/$serverId/'
+      path: '/'
+      fullPath: '/app/s/$serverId/'
+      preLoaderRoute: typeof AuthenticatedAppSServerIdIndexRouteImport
+      parentRoute: typeof AuthenticatedAppSServerIdRoute
+    }
+    '/_authenticated/app/s/$serverId/$channelId': {
+      id: '/_authenticated/app/s/$serverId/$channelId'
+      path: '/$channelId'
+      fullPath: '/app/s/$serverId/$channelId'
+      preLoaderRoute: typeof AuthenticatedAppSServerIdChannelIdRouteImport
+      parentRoute: typeof AuthenticatedAppSServerIdRoute
+    }
   }
 }
 
+interface AuthenticatedAppSServerIdRouteChildren {
+  AuthenticatedAppSServerIdChannelIdRoute: typeof AuthenticatedAppSServerIdChannelIdRoute
+  AuthenticatedAppSServerIdIndexRoute: typeof AuthenticatedAppSServerIdIndexRoute
+}
+
+const AuthenticatedAppSServerIdRouteChildren: AuthenticatedAppSServerIdRouteChildren =
+  {
+    AuthenticatedAppSServerIdChannelIdRoute:
+      AuthenticatedAppSServerIdChannelIdRoute,
+    AuthenticatedAppSServerIdIndexRoute: AuthenticatedAppSServerIdIndexRoute,
+  }
+
+const AuthenticatedAppSServerIdRouteWithChildren =
+  AuthenticatedAppSServerIdRoute._addFileChildren(
+    AuthenticatedAppSServerIdRouteChildren,
+  )
+
+interface AuthenticatedAppRouteChildren {
+  AuthenticatedAppFriendsRoute: typeof AuthenticatedAppFriendsRoute
+  AuthenticatedAppSettingsRoute: typeof AuthenticatedAppSettingsRoute
+  AuthenticatedAppIndexRoute: typeof AuthenticatedAppIndexRoute
+  AuthenticatedAppChatChatIdRoute: typeof AuthenticatedAppChatChatIdRoute
+  AuthenticatedAppSServerIdRoute: typeof AuthenticatedAppSServerIdRouteWithChildren
+}
+
+const AuthenticatedAppRouteChildren: AuthenticatedAppRouteChildren = {
+  AuthenticatedAppFriendsRoute: AuthenticatedAppFriendsRoute,
+  AuthenticatedAppSettingsRoute: AuthenticatedAppSettingsRoute,
+  AuthenticatedAppIndexRoute: AuthenticatedAppIndexRoute,
+  AuthenticatedAppChatChatIdRoute: AuthenticatedAppChatChatIdRoute,
+  AuthenticatedAppSServerIdRoute: AuthenticatedAppSServerIdRouteWithChildren,
+}
+
+const AuthenticatedAppRouteWithChildren =
+  AuthenticatedAppRoute._addFileChildren(AuthenticatedAppRouteChildren)
+
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAppRoute: typeof AuthenticatedAppRouteWithChildren
+  AuthenticatedInviteCodeRoute: typeof AuthenticatedInviteCodeRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAppRoute: AuthenticatedAppRouteWithChildren,
+  AuthenticatedInviteCodeRoute: AuthenticatedInviteCodeRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

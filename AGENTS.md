@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Discore architecture
+- Privileged multi-row actions (friend accept, open DM, create group/server, join by invite, kick, roles) go through SECURITY DEFINER database functions called with `supabase.rpc`; tables expose only the narrow RLS policies. Why: avoids RLS recursion and keeps permission rules in one place.
+- DMs and group chats share `group_chats`/`group_members`; chat and channel messages share one `messages` table (`chat_id` xor `channel_id`). Why: one ChatView and one realtime path for both.
+- Messages are soft-deleted (`deleted_at`), and reaction changes bump `messages.updated_at`. Why: realtime DELETE events cannot be filtered, so every change must arrive as INSERT/UPDATE on `messages`.
+- Signed-in screens live under `src/routes/_authenticated/` and read data in the browser with React Query hooks from `src/lib/data.ts`; realtime goes through `useTableRealtime`. Why: the session is browser-only.
+- Feature UI lives in `src/components/discore/`; all user-facing text is Russian; fonts are bundled locally (no remote font CDNs). Why: must work from Russia without VPN.
+- Voice/video: Agora only, tokens minted server-side; never LiveKit.
